@@ -1,0 +1,7 @@
+id_wilayah,nama_wilayah,kecamatan,lat_pusat,lon_pusat,jumlah_sawah,jumlah_saluran,jumlah_observasi_debit,panjang_jaringan_km,total_luas_sawah_ha,luas_sawah_tercakup_ha,luas_tidak_tercakup_ha,persentase_cakupan,rata_rata_debit_lps,status_cakupan
+6,Waled,Kec. Waled,-6.925,108.718,42,6,41,12.1,2954.4,1188.32,1766.08,40.22,69.95,Rendah (<50%)
+5,Losari,Kec. Losari,-6.842,108.812,46,10,46,20.83,2914.16,1422.79,1491.37,48.82,68.74,Rendah (<50%)
+4,Arjawinangun,Kec. Arjawinangun,-6.655,108.408,33,15,87,25.3,2124.76,1233.56,891.21,58.06,114.18,Sedang (50-75%)
+1,Talun,Kec. Talun,-6.768,108.532,46,23,92,48.56,2935.22,1800.82,1134.4,61.35,118.04,Sedang (50-75%)
+2,Kesambi,Kec. Kesambi,-6.742,108.55,41,19,106,42.0,2797.2,1798.82,998.38,64.31,112.14,Sedang (50-75%)
+3,Klangenan,Kec. Klangenan,-6.735,108.395,32,17,91,34.09,1989.61,1330.28,659.32,66.86,111.87,Sedang (50-75%)

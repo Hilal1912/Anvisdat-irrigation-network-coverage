@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Analisis Cakupan Jaringan Irigasi</title>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --teal: #0f766e;
+      --emerald: #059669;
+      --sky: #0284c7;
+      --amber: #d97706;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+      color: #ffffff;
+      padding: 24px 32px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .topbar p {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: #e2e8f0;
+    }
+
+    .meta-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #f1f5f9;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 24px auto 40px;
+      padding: 0 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .filter-card {
+      margin-bottom: 22px;
+    }
+
+    .filter-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .filter-group select,
+    .filter-group input {
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13.5px;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      height: 40px;
+      padding: 0 15px;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ghost { background: #e2e8f0; color: #1e293b; }
+    .btn-ghost:hover { background: #cbd5e1; }
+    .btn-csv { background: var(--emerald); color: #fff; }
+    .btn-csv:hover { background: #047857; }
+    .btn-geo { background: var(--sky); color: #fff; }
+    .btn-geo:hover { background: #0369a1; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+    }
+
+    .kpi-card.green { border-top-color: var(--emerald); }
+    .kpi-card.amber { border-top-color: var(--amber); }
+
+    .kpi-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-value {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 8px 0 6px;
+      letter-spacing: -0.6px;
+    }
+
+    .kpi-desc {
+      font-size: 12.5px;
+      color: #475569;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 24px 0 12px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .section-header span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .chart-card {
+      padding: 12px;
+    }
+
+    .chart-card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .alert-low {
+      background: var(--danger-bg);
+      border: 1px solid #fecaca;
+      border-left: 5px solid var(--danger);
+      color: #991b1b;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .insight-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .insight-item h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .insight-item p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #334155;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface-soft);
+      color: #334155;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-low { background: #fee2e2; color: #991b1b; }
+    .status-mid { background: #fef3c7; color: #92400e; }
+    .status-high { background: #d1fae5; color: #065f46; }
+
+    @media (max-width: 900px) {
+      .chart-grid { grid-template-columns: 1fr; }
+      .filter-form { grid-template-columns: 1fr; }
+      .container { padding: 0 14px; }
+      .topbar { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="badge-row">
+          <span class="badge">Irrigation Network Coverage Analysis</span>
+          <span class="badge">GeoPandas • Plotly • Flask • MySQL</span>
+          <span class="badge">CRS: EPSG:4326 &amp; EPSG:32749</span>
+        </div>
+        <h1>Dashboard Cakupan Jaringan Irigasi</h1>
+        <p>Evaluasi spasial buffer saluran, luas sawah tercakup tanpa hitung ganda, dan sebaran debit air per wilayah</p>
+      </div>
+      <div class="meta-pill">
+        <div><strong>Objek Sawah:</strong> {{ kpi.total_objek_sawah }} blok</div>
+        <div><strong>Observasi Debit:</strong> {{ kpi.total_observasi_debit }} catatan</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card filter-card">
+      <form class="filter-form" method="GET" action="/">
+        <div class="filter-group">
+          <label for="wilayah">Wilayah</label>
+          <select id="wilayah" name="wilayah">
+            <option value="ALL" {% if selected_wilayah == 'ALL' %}selected{% endif %}>Semua Wilayah</option>
+            {% for w in wilayah_options %}
+              <option value="{{ w }}" {% if selected_wilayah == w %}selected{% endif %}>{{ w }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="buffer_m">Radius Buffer (meter)</label>
+          <input id="buffer_m" name="buffer_m" type="number" min="50" max="5000" step="50" value="{{ buffer_radius_m|int }}" />
+        </div>
+
+        <div class="filter-group">
+          <label for="min_debit">Minimum Debit (L/s)</label>
+          <input id="min_debit" name="min_debit" type="number" min="0" max="2000" step="5" value="{{ min_debit_lps }}" />
+        </div>
+
+        <div class="action-group">
+          <button type="submit" class="btn btn-primary">Terapkan Analisis</button>
+          <a class="btn btn-ghost" href="/">Reset</a>
+          <a class="btn btn-csv" href="/export?wilayah={{ selected_wilayah }}&buffer_m={{ buffer_radius_m }}&min_debit={{ min_debit_lps }}&format=csv">Ekspor CSV</a>
+          <a class="btn btn-geo" href="/export?wilayah={{ selected_wilayah }}&buffer_m={{ buffer_radius_m }}&min_debit={{ min_debit_lps }}&format=geojson">Ekspor GeoJSON</a>
+        </div>
+      </form>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Panjang Jaringan Irigasi</div>
+        <div class="kpi-value">{{ kpi.panjang_jaringan_km }} km</div>
+        <div class="kpi-desc">Total panjang segmen saluran tervalidasi pada filter aktif</div>
+      </div>
+
+      <div class="kpi-card green">
+        <div class="kpi-title">Luas Sawah Tercakup</div>
+        <div class="kpi-value">{{ kpi.luas_sawah_tercakup_ha }} ha</div>
+        <div class="kpi-desc">Dihitung via union buffer &amp; sawah tanpa hitung ganda</div>
+      </div>
+
+      <div class="kpi-card amber">
+        <div class="kpi-title">Persentase Cakupan</div>
+        <div class="kpi-value">{{ kpi.persentase_cakupan }}%</div>
+        <div class="kpi-desc">Rasio luas sawah tercakup terhadap total luas sawah</div>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <h2>Visualisasi Spasial &amp; Statistik (Plotly)</h2>
+      <span>Interaktif: hover detail, zoom/pan peta, dan filter sinkron</span>
+    </div>
+
+    <section class="chart-grid">
+      <div class="card chart-card"><div id="chart-line-map" data-chart='{{ charts.line_map | safe }}'></div></div>
+      <div class="card chart-card"><div id="chart-choro-map" data-chart='{{ charts.choropleth_map | safe }}'></div></div>
+      <div class="card chart-card"><div id="chart-scatter-map" data-chart='{{ charts.scatter_map | safe }}'></div></div>
+      <div class="card chart-card"><div id="chart-bar" data-chart='{{ charts.bar | safe }}'></div></div>
+      <div class="card chart-card full-width"><div id="chart-box" data-chart='{{ charts.box | safe }}'></div></div>
+    </section>
+
+    <div class="section-header">
+      <h2>Temuan Analisis, Pola, Bias &amp; Rekomendasi</h2>
+      <span>Interpretasi hasil berdasarkan parameter filter saat ini</span>
+    </div>
+
+    <section class="card" style="margin-bottom: 22px;">
+      <div class="alert-low">{{ insights.pertanyaan_jawaban }}</div>
+      <div class="insight-grid">
+        <div class="insight-item">
+          <h3>Pola Spasial &amp; Hidrologis</h3>
+          <p>{{ insights.pola }}</p>
+        </div>
+        <div class="insight-item">
+          <h3>Potensi Bias Analisis</h3>
+          <p>{{ insights.bias }}</p>
+        </div>
+        <div class="insight-item">
+          <h3>Rekomendasi Tindak Lanjut</h3>
+          <p>{{ insights.rekomendasi }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header" style="margin-top: 0;">
+        <h2>Ringkasan Metrik per Wilayah</h2>
+        <span>Diurutkan dari persentase cakupan terendah</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Wilayah</th>
+              <th>Panjang Jaringan (km)</th>
+              <th>Luas Tercakup (ha)</th>
+              <th>Total Sawah (ha)</th>
+              <th>Cakupan (%)</th>
+              <th>Rata-rata Debit (L/s)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in table_records %}
+            <tr>
+              <td><strong>{{ r.nama_wilayah }}</strong></td>
+              <td>{{ r.panjang_jaringan_km }}</td>
+              <td>{{ r.luas_sawah_tercakup_ha }}</td>
+              <td>{{ r.total_luas_sawah_ha }}</td>
+              <td><strong>{{ r.persentase_cakupan }}%</strong></td>
+              <td>{{ r.rata_rata_debit_lps }}</td>
+              <td>
+                {% if r.persentase_cakupan < 50 %}
+                  <span class="status-pill status-low">{{ r.status_cakupan }}</span>
+                {% elif r.persentase_cakupan < 75 %}
+                  <span class="status-pill status-mid">{{ r.status_cakupan }}</span>
+                {% else %}
+                  <span class="status-pill status-high">{{ r.status_cakupan }}</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll("[data-chart]").forEach((el) => {
+      const raw = el.getAttribute("data-chart");
+      if (!raw) return;
+      const fig = JSON.parse(raw);
+      Plotly.newPlot(el.id, fig.data, fig.layout, { responsive: true });
+    });
+  </script>
+</body>
+</html>
